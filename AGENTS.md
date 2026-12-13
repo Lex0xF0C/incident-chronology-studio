@@ -34,6 +34,7 @@ If a change would violate any rule below, do not make it. Say so and propose an 
 ## 2. Architecture rules
 
 * **Single file.** Everything stays in `index.html` (HTML5, CSS3, vanilla ES6+). Do not add a build step, bundler, transpiler, framework or `package.json` dependency tree unless a maintainer explicitly asks.
+* **Tests live outside the app.** The maintainer has approved a Playwright smoke test in `tests/smoke.mjs`. It is a development tool only: the page must never load anything from `tests/`, and Playwright is installed with `--no-save`, so there is still no `package.json`.
 * **Compatibility.** Must work when opened directly from `file://` and on GitHub Pages, in current Chrome, Edge, Firefox and Safari, with no server.
 * **Keep it small and readable.** Prefer plain functions and a single `state` object. Avoid cleverness; this file is reviewed by security-minded people.
 * **No hidden behaviour.** Nothing may run on a timer to send, save or sync data.
@@ -135,7 +136,14 @@ rg -n -i "fetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts|
 rg -n -i "\son(click|change|input|load|error|submit)\s*=" index.html
 ```
 
-Then check by hand (or with a throw-away browser script that you do not commit):
+Run the smoke test and make it pass. Add a check to it when you add or change behaviour.
+
+```sh
+npm install --no-save playwright && npx playwright install chromium   # once
+node tests/smoke.mjs
+```
+
+Then check by hand whatever the smoke test does not cover:
 
 - [ ] The page opens from `file://` with an empty console and no network requests.
 - [ ] Add, edit, delete and filter work for **all five** categories and all three time modes.
