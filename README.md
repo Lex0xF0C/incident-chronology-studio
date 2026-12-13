@@ -40,14 +40,15 @@ This tool keeps those answers in one place, with as little friction as a whitebo
 * **Incident phases (0–6)**: Occurrence / Latency (pre-detection), Detection, Triage, Containment, Forensics, Eradication / Recovery, Communication.
 * **Milestones and durations**: optionally tag any entry as *Occurred*, *Detected*, *Declared*, *Contained*, *Eradicated*, *Recovered*, *Closed* or *Reopened*. A milestone can have several entries, because real response runs in parallel and in loops. The report lists the milestones (first and last entry) and calculates the time between them (for example Occurred → Detected, Detected → Contained). See [Milestones and durations](#milestones-and-durations) for the exact rules.
 * **Guide templates (past, now, next)**: pick an incident type and fill in the blanks. Each question opens the entry form with the suggested category, phase and milestone already set. A milestone record bar and a short "next up" list show what has been recorded and what you could record next. See [Guide templates](#guide-templates).
-* **Edit, delete, sort and filter** timeline cards at any time.
+* **Edit, delete, sort and filter** timeline cards at any time. Click a type in the filter to show only that type, and click more types to add them; each shows how many entries it has. The card you are editing is highlighted.
+* **Fast entry**: press Ctrl+Enter (⌘+Enter on a Mac) to add the entry. A missing timestamp or summary is marked on the field itself. On wide screens the entry form stays in view while you scroll.
 * **Markdown report** with key milestones and durations, a chronological timeline table, and one section per category. Unconfirmed notes get their own clearly labelled section. When a guide template is selected, the report also lists the items that are still open. Copy it or download it as `.md`.
 * **English or Japanese report**: choose the report language independently of the UI language. A report never mixes languages; your own entries are never translated.
 * **CSV export** (UTF-8 with BOM, so Excel opens Japanese text correctly). One row per entry, with the time, end time, phase, milestone, linked guide item, summary and every category-specific field in its own column.
 * **JSON save / load** to continue later or hand over to the next shift.
 * **Built-in sample incidents** (English and Japanese) so you can see how it works in one click.
 * **English and Japanese UI**, switchable at runtime.
-* **Unsaved-work warning** before closing or reloading the tab.
+* **Save status in the header**: it shows whether you have unsaved changes and when you last saved, and saves JSON when clicked. The browser also warns before closing or reloading a tab with unsaved work.
 
 ### The note → fact workflow
 
@@ -186,6 +187,7 @@ The phase list and the milestones follow the general shape of common incident li
 ## Development
 
 * One file: `index.html`. Vanilla HTML5, CSS3 and ES6+. No build step, bundler or package manager.
+* Smoke test: `npm install --no-save playwright && npx playwright install chromium`, then `node tests/smoke.mjs`. It opens `index.html` from `file://` and checks entry, filters, edit, import (including hostile files), exports, both languages and a narrow screen. The app never loads anything from `tests/`.
 * Contributors and AI coding agents: read [`AGENTS.md`](AGENTS.md) first. It defines the security invariants that every change must keep.
 * All sample data is fictional and uses reserved documentation addresses and names only.
 

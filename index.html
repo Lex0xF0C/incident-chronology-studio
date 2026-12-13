@@ -63,7 +63,7 @@ textarea{resize:vertical;min-height:70px}
 .gi{background:var(--bg);border:1px solid var(--bd);border-radius:.375rem;padding:.6rem;display:flex;flex-direction:column;gap:.35rem}
 .gi.st-done{border-color:var(--green)}.gi.st-unknown{border-color:var(--teal);border-style:dashed}.gi.st-na{opacity:.7}
 .gh{display:flex;justify-content:space-between;gap:.5rem;align-items:center;flex-wrap:wrap}
-.gcsf{font-family:var(--mono);font-size:.65rem;color:var(--muted)}
+.gcsf{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
 .gq{font-size:.85rem;font-weight:600;overflow-wrap:anywhere}
 .gt{font-size:.75rem;color:var(--muted);overflow-wrap:anywhere}
 .gempty{font-size:.85rem;color:var(--muted)}
@@ -71,7 +71,7 @@ textarea{resize:vertical;min-height:70px}
 .slotbox .btn-xs{align-self:flex-start}
 .stepper{display:flex;flex-wrap:wrap;gap:.35rem}
 .step{background:var(--bg);border:1px solid var(--bd);color:var(--muted);border-radius:.375rem;padding:.3rem .55rem;font-size:.75rem;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
-.step small{font-family:var(--mono);font-size:.65rem;color:var(--muted)}
+.step small{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
 .step.reached{border-color:var(--green);color:var(--text)}
 .step.reopened{border-color:var(--rose);color:var(--text)}
 .gnext{background:rgba(251,191,36,.06);border:1px solid var(--amber);border-radius:.375rem;padding:.6rem;display:flex;flex-direction:column;gap:.5rem}
@@ -89,6 +89,19 @@ textarea{resize:vertical;min-height:70px}
 .mh{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding-bottom:.5rem;gap:.5rem}
 .gs h3{font-size:.95rem;color:var(--blue)}.gs p{font-size:.85rem;color:var(--muted)}
 .empty{display:flex;flex-direction:column;align-items:center;gap:.75rem;text-align:center;color:var(--muted);font-size:.9rem;padding:1.5rem 1rem;border:1px dashed var(--bd);border-radius:.375rem}
+.savest{font-weight:600}
+.savest.st-dirty{color:var(--amber);border-color:var(--amber)}
+.savest.st-saved{color:var(--green);border-color:rgba(52,211,153,.5)}
+#langToggle b{color:var(--text)}
+#hintBtn[aria-pressed=true]{border-color:var(--blue)}
+#hintBtn[aria-pressed=true]::before{content:"✓ "}
+.chip .cnt{font-family:var(--mono);opacity:.8}
+.fnote{font-size:.7rem;color:var(--muted)}
+.ferr{font-size:.75rem;color:var(--rose)}
+input.invalid,textarea.invalid{border-color:var(--rose)}
+.card.editing{outline:2px solid var(--blue);outline-offset:2px}
+.tag-edit{background:var(--blue);color:#0f172a}
+@media(min-width:1024px){#formPanel{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);overflow-y:auto}}
 #toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--blue);padding:.5rem 1rem;border-radius:.375rem;font-size:.85rem;z-index:200;max-width:90vw}
 </style>
 </head>
@@ -96,13 +109,14 @@ textarea{resize:vertical;min-height:70px}
 <header>
   <h1><span>🛡️ Incident Chronology Studio</span><span class="badge" data-i18n="header.privacy"></span></h1>
   <div class="hc">
-    <button class="btn-header" id="langToggle">🌐 English / 日本語</button>
+    <button class="btn-header savest" id="saveStatus"></button>
+    <button class="btn-header" id="langToggle"></button>
     <button class="btn-header" id="openGuide" data-i18n="header.guideBtn"></button>
   </div>
 </header>
 
 <main class="app">
-<section class="panel">
+<section class="panel" id="formPanel">
   <h2 class="panel-title" data-i18n="form.title"></h2>
   <div class="slotbox" id="slotBox" hidden></div>
 
@@ -119,7 +133,8 @@ textarea{resize:vertical;min-height:70px}
 
   <div class="fg">
     <label for="eventTime" data-i18n="form.timeLabel"></label>
-    <div class="row"><input type="datetime-local" id="eventTime" step="60"><button type="button" class="btn-secondary" id="nowBtn" data-i18n="form.nowBtn"></button></div>
+    <div class="row"><input type="datetime-local" id="eventTime" step="60" aria-describedby="eventTimeErr"><button type="button" class="btn-secondary" id="nowBtn" data-i18n="form.nowBtn"></button></div>
+    <div class="ferr" id="eventTimeErr" data-i18n="form.errTime" hidden></div>
     <select id="timeMode" aria-label="Time mode">
       <option value="exact" data-i18n="form.modeExact"></option>
       <option value="range" data-i18n="form.modeRange"></option>
@@ -161,20 +176,22 @@ textarea{resize:vertical;min-height:70px}
 
   <div class="fg">
     <label for="summary" data-i18n="form.summaryLabel"></label>
-    <textarea id="summary" data-i18n-ph="form.summaryPh"></textarea>
+    <textarea id="summary" data-i18n-ph="form.summaryPh" aria-describedby="summaryErr"></textarea>
+    <div class="ferr" id="summaryErr" data-i18n="form.errSummary" hidden></div>
   </div>
 
   <div class="row">
     <button type="button" class="btn-submit" id="addBtn"></button>
     <button type="button" class="btn-secondary" id="cancelEdit" hidden data-i18n="form.cancelBtn"></button>
   </div>
+  <div class="fnote" data-i18n="form.shortcut"></div>
 </section>
 
 <section style="display:flex;flex-direction:column;gap:1.5rem;min-width:0">
   <div class="panel">
     <h2 class="panel-title" data-i18n="meta.title"></h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.75rem">
-      <div class="fg"><label for="incTitle" data-i18n="meta.nameLabel"></label><input type="text" id="incTitle" value="202611-Malware-Infection-Handling"></div>
+      <div class="fg"><label for="incTitle" data-i18n="meta.nameLabel"></label><input type="text" id="incTitle" data-i18n-ph="meta.namePh"></div>
       <div class="fg"><label for="incCommander" data-i18n="meta.commanderLabel"></label><input type="text" id="incCommander" data-i18n-ph="meta.commanderPh"></div>
       <div class="fg"><label for="incTz" data-i18n="meta.tzLabel"></label><input type="text" id="incTz" maxlength="40"></div>
     </div>
@@ -212,12 +229,13 @@ textarea{resize:vertical;min-height:70px}
     </div>
     <div class="chips" style="align-items:center;padding-top:.5rem;border-top:1px dashed var(--bd)">
       <span style="font-size:.75rem;color:var(--muted);font-weight:600" data-i18n="timeline.filterLabel"></span>
-      <button class="chip" data-filter="ALL" data-i18n="filter.all"></button>
-      <button class="chip" data-filter="OBSERVED_EVENT" data-i18n="filter.observed"></button>
-      <button class="chip" data-filter="DECISION" data-i18n="filter.dec"></button>
-      <button class="chip" data-filter="ACTION" data-i18n="filter.act"></button>
-      <button class="chip" data-filter="COMMUNICATION" data-i18n="filter.comm"></button>
-      <button class="chip" data-filter="CONTEXT_NOTE" data-i18n="filter.note"></button>
+      <button class="chip" data-filter="ALL"><span data-i18n="filter.all"></span> <span class="cnt"></span></button>
+      <button class="chip" data-filter="OBSERVED_EVENT"><span data-i18n="filter.observed"></span> <span class="cnt"></span></button>
+      <button class="chip" data-filter="DECISION"><span data-i18n="filter.dec"></span> <span class="cnt"></span></button>
+      <button class="chip" data-filter="ACTION"><span data-i18n="filter.act"></span> <span class="cnt"></span></button>
+      <button class="chip" data-filter="COMMUNICATION"><span data-i18n="filter.comm"></span> <span class="cnt"></span></button>
+      <button class="chip" data-filter="CONTEXT_NOTE"><span data-i18n="filter.note"></span> <span class="cnt"></span></button>
+      <span class="fnote" data-i18n="timeline.filterHint"></span>
     </div>
     <div class="tl" id="timelineList"></div>
   </div>
@@ -283,6 +301,7 @@ en:{
 "report.title":"Auto-Generated Markdown Report","report.copyBtn":"📋 Copy Markdown","report.dlBtn":"⬇️ Download .md",
 "msg.empty":"Please enter a timestamp and an event summary.","msg.confirmDel":"Delete this entry?","msg.confirmReplace":"Replace the current {n} entries with the loaded file?",
 "msg.copied":"Markdown copied to clipboard.","msg.copyFail":"Copy failed. Use Download .md instead.","msg.loaded":"JSON loaded.","msg.badJson":"Failed to load JSON (invalid format).",
+"msg.saved":"JSON saved. Keep the file somewhere safe.","save.dirty":"● Unsaved changes ({n}) · Save JSON","save.saved":"✓ Saved {t}","save.clean":"✓ No unsaved changes","save.none":"💾 Save JSON","header.langLabel":"Language: English. Switch to Japanese.","meta.namePh":"e.g. 2026-11 Malware infection, Finance","form.errTime":"Enter a timestamp.","form.errSummary":"Enter a summary.","form.shortcut":"Tip: Ctrl+Enter (⌘+Enter on Mac) adds the entry.","timeline.filterHint":"Click a type to show only it; click more to add them.","timeline.editing":"Editing",
 "guide.title":"💡 Whiteboard Tips for Responders",
 "guide.sec1Title":"1. Keep Facts and Guesses Separate","guide.sec1Body":"Log evidence (Observed Event) is a hard Fact. Working ideas (\"Is this C2?\") are Decisions or notes. Keep them distinct so team members don't jump to conclusions. Not sure yet? Park it in \"Context & Potential Note\", then use \"Confirm → Observed Event\" once it is verified.",
 "guide.sec2Title":"2. Retroactive Attack Events","guide.sec2Body":"If log analysis reveals an attack started days ago, log it under Phase \"0. Occurrence / Latency\" so your timeline accurately reflects when the attacker first got in.",
@@ -296,7 +315,7 @@ en:{
 "r.est":"(estimated)","r.overlap":"overlaps or runs in parallel; check the timestamps if unexpected",
 "r.durNote":"Durations count from the first record of the starting milestone, using the entered timestamps, and assume one common timezone. Where a milestone has several entries, the next column gives the time to its last entry (for example, full containment). Response work can run in parallel or be repeated, so intervals may overlap. For completion milestones (Contained, Eradicated, Recovered, Closed) a time range counts at its end. Rows marked (estimated) involve a free-text time, so the timestamp is only approximate.",
 "r.footer":"Generated by Incident Chronology Studio (Client-Side Only)",
-"tpl.title":"Guide: past, now, next","tpl.pick":"Incident type","tpl.none":"— not selected —","tpl.hints":"Show hints",
+"tpl.title":"Guide: past, now, next","tpl.pick":"Incident type","tpl.none":"— not selected —","tpl.hints":"Hints",
 "tpl.empty":"Pick an incident type to get a fill-in-the-blanks guide. It only asks what to confirm, decide and record.",
 "tpl.disclaimer":"These are prompts, not instructions. Your organisation's procedures and legal advice come first. CSF IDs are reference labels, not a compliance claim.",
 "tpl.generic":"General first-response check","tpl.malware":"Suspected malware infection (endpoint)","tpl.ransom":"Suspected ransomware","tpl.account":"Account takeover / phishing",
@@ -345,6 +364,7 @@ ja:{
 "report.title":"自動生成インシデントレポート (Markdown)","report.copyBtn":"📋 コピー","report.dlBtn":"⬇️ .md保存",
 "msg.empty":"日時と概要を入力してください。","msg.confirmDel":"このエントリーを削除しますか？","msg.confirmReplace":"現在の {n} 件を、読み込んだファイルの内容で置き換えますか？",
 "msg.copied":"Markdownをコピーしました。","msg.copyFail":"コピーに失敗しました。.md保存をご利用ください。","msg.loaded":"JSONを読み込みました。","msg.badJson":"JSONの読み込みに失敗しました（形式が不正です）。",
+"msg.saved":"JSONを保存しました。ファイルは安全な場所に保管してください。","save.dirty":"● 未保存の変更あり（{n}件）・JSON保存","save.saved":"✓ 保存済み {t}","save.clean":"✓ 未保存の変更なし","save.none":"💾 JSON保存","header.langLabel":"表示言語: 日本語。英語に切り替えます。","meta.namePh":"例: 2026-11 経理部門のマルウェア感染","form.errTime":"日時を入力してください。","form.errSummary":"概要を入力してください。","form.shortcut":"ヒント: Ctrl+Enter（Macは⌘+Enter）で追加できます。","timeline.filterHint":"種類を押すとその種類だけを表示し、続けて押すと追加します。","timeline.editing":"編集中",
 "guide.title":"💡 ホワイトボード感覚で使える記録のコツ",
 "guide.sec1Title":"1. 事実と見立て（推測）を分ける","guide.sec1Body":"ログで確認できた事実（観測事象）と、分析中の見立て（意思決定）を区別して残すと、後からチーム内で混乱しません。確証のない情報は「補足・可能性メモ」に仮置きし、確定したら「確定 → 観測事象」で移しましょう。",
 "guide.sec2Title":"2. 発覚より前の出来事は「発生・潜伏」に","guide.sec2Body":"ログ調査で「実は数日前に侵入されていた」と判明した過去の痕跡は、フェーズ「0. 発生・潜伏」を選ぶと時間軸が綺麗に繋がります。",
@@ -358,7 +378,7 @@ ja:{
 "r.est":"（推定）","r.overlap":"並行または重複しています。意図と異なる場合は時刻を確認してください",
 "r.durNote":"所要時間は、開始側マイルストーンの最初の記録から、入力された日時をもとに算出しており、すべて同一のタイムゾーンで記録されている前提です。マイルストーンに複数のエントリーがある場合は、次の列に最終エントリーまでの時間（例: 完全に封じ込めるまで）を示します。対応は並行したり繰り返されたりするため、区間が重なることがあります。完了系（封じ込め・根絶・復旧・クローズ）で期間指定の場合は終了時刻を用います。（推定）は自由記述の時間を含むため、日時はおおよその値です。",
 "r.footer":"Incident Chronology Studio（クライアントサイドのみ）で生成",
-"tpl.title":"ガイド: 過去・いま・これから","tpl.pick":"事案タイプ","tpl.none":"— 未選択 —","tpl.hints":"ヒントを表示",
+"tpl.title":"ガイド: 過去・いま・これから","tpl.pick":"事案タイプ","tpl.none":"— 未選択 —","tpl.hints":"ヒント",
 "tpl.empty":"事案タイプを選ぶと、空欄を埋めていくガイドが表示されます。確認・判断・記録すべきことを問いかけるだけです。",
 "tpl.disclaimer":"ここに出るのは問いかけであり、指示ではありません。組織の手順と法的な助言が優先です。CSF の ID は参考表示であり、準拠を示すものではありません。",
 "tpl.generic":"汎用 初動チェック","tpl.malware":"マルウェア感染疑い（端末）","tpl.ransom":"ランサムウェア疑い","tpl.account":"アカウント乗っ取り・フィッシング",
@@ -405,7 +425,7 @@ const TPLS=Object.keys(EXTRA);
 const hasTI=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(TI,id);
 const tplIds=id=>{const a=[...CORE,...(EXTRA[id]||[])];return COLS.flatMap(c=>a.filter(x=>TI[x][0]===c))};
 const itx=(id,l)=>(TPLT[l]&&TPLT[l][id])||TPLT.en[id]||[id,''];
-let lang='en',rlang='en';
+let lang='en',rlang='en',savedAt='';
 const state={category:'OBSERVED_EVENT',sortAsc:true,filters:new Set(CATS),items:[],editId:null,dirty:false,tpl:'',slotNa:{},hints:true,pendingSlot:'',later:new Set()};
 const t=k=>i18n[lang][k]??i18n.en[k]??k;
 const tr=k=>i18n[rlang][k]??i18n.en[k]??k;
@@ -436,6 +456,7 @@ function updateLang(l){
   lang=l;rlang=l;$('reportLang').value=l;document.documentElement.lang=l;document.title='Incident Chronology Studio';
   document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
   document.querySelectorAll('[data-i18n-ph]').forEach(e=>e.placeholder=t(e.dataset.i18nPh));
+  const lt=$('langToggle');lt.innerHTML='🌐 '+(l==='ja'?'English / <b>日本語</b>':'<b>English</b> / 日本語');lt.setAttribute('aria-label',t('header.langLabel'));
   fillPhases();fillMilestones();fillTemplates();setAddLabel();showSlot();render();
 }
 $('langToggle').addEventListener('click',()=>updateLang(lang==='en'?'ja':'en'));
@@ -457,28 +478,45 @@ function clearForm(){
   $('eventTime').value=nowLocal();
   state.pendingSlot='';showSlot();
 }
-function endEdit(){state.editId=null;$('cancelEdit').hidden=true;setAddLabel()}
+function endEdit(){state.editId=null;$('cancelEdit').hidden=true;setAddLabel();clearErrors()}
+const wide=()=>window.matchMedia('(min-width:1024px)').matches;
+/* bring the entry form into view: on wide screens it is sticky and already visible */
+function showForm(){if(!wide())$('formPanel').scrollIntoView({behavior:'smooth',block:'start'});$('summary').focus({preventScroll:true})}
+function setErr(id,on){$(id).classList.toggle('invalid',on);$(id).setAttribute('aria-invalid',on);$(id+'Err').hidden=!on}
+function clearErrors(){setErr('eventTime',false);setErr('summary',false)}
+['eventTime','summary'].forEach(id=>$(id).addEventListener('input',()=>{if($(id).value.trim())setErr(id,false)}));
 function startEdit(id){
   const it=state.items.find(i=>i.id===id);if(!it)return;
   state.editId=id;setCat(it.category);setMode(it.timeMode);
   $('eventTime').value=it.time;$('timeEnd').value=it.timeEnd;$('timeText').value=it.timeText;$('phase').value=it.phase;$('milestone').value=it.milestone||'';$('summary').value=it.summary;state.pendingSlot=hasTI(it.slot)?it.slot:'';showSlot();
   Object.keys(IDF).forEach(f=>$(IDF[f]).value=FIELDS[it.category].includes(f)?(it[f]||''):'');
-  $('cancelEdit').hidden=false;setAddLabel();$('summary').focus();window.scrollTo({top:0,behavior:'smooth'});
+  $('cancelEdit').hidden=false;setAddLabel();clearErrors();render();showForm();
 }
 function promote(id){
   const it=state.items.find(i=>i.id===id);if(!it)return;
   startEdit(id);setCat('OBSERVED_EVENT');$('eventEvidence').value=it.basis||'';toast(t('msg.promote'));
 }
-$('cancelEdit').addEventListener('click',()=>{endEdit();clearForm()});
+$('cancelEdit').addEventListener('click',()=>{endEdit();clearForm();render()});
 $('addBtn').addEventListener('click',()=>{
   const it={category:state.category,timeMode:$('timeMode').value,time:$('eventTime').value,timeEnd:$('timeEnd').value,timeText:$('timeText').value.trim(),phase:$('phase').value,milestone:$('milestone').value,slot:state.pendingSlot,summary:$('summary').value.trim()};
-  if(!it.summary||!it.time){toast(t('msg.empty'));return}
+  if(!it.summary||!it.time){setErr('eventTime',!it.time);setErr('summary',!it.summary);$(it.time?'summary':'eventTime').focus();toast(t('msg.empty'));return}
+  clearErrors();
   FIELDS[it.category].forEach(f=>it[f]=$(IDF[f]).value.trim());
   if(state.editId){const x=state.items.findIndex(i=>i.id===state.editId);if(x>=0)state.items[x]={...it,id:state.editId};endEdit()}
   else state.items.push({...it,id:uid()});
   clearForm();touch();
+  if(wide())$('summary').focus({preventScroll:true});
 });
+$('formPanel').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();$('addBtn').click()}});
 function touch(){state.dirty=true;render()}
+function renderSave(){
+  const b=$('saveStatus');let k='none',c='';
+  if(state.dirty&&state.items.length){k='dirty';c='st-dirty'}
+  else if(!state.dirty&&savedAt&&state.items.length){k='saved';c='st-saved'}
+  else if(!state.dirty&&state.items.length){k='clean';c='st-saved'}
+  b.className='btn-header savest'+(c?' '+c:'');
+  b.textContent=t('save.'+k).replace('{n}',state.items.length).replace('{t}',savedAt);
+}
 
 /* ---------- timeline ---------- */
 $('timelineList').addEventListener('click',e=>{
@@ -496,25 +534,30 @@ function syncChips(){
   document.querySelectorAll('.chip').forEach(c=>{
     const f=c.dataset.filter,on=f==='ALL'?state.filters.size===CATS.length:state.filters.has(f);
     c.classList.toggle('active',on);c.setAttribute('aria-pressed',on);
+    c.querySelector('.cnt').textContent=f==='ALL'?state.items.length:state.items.filter(i=>i.category===f).length;
   });
 }
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
   const f=c.dataset.filter;
-  if(f==='ALL')state.filters=new Set(CATS);
+  /* all shown: a type shows only that type; otherwise a type is added or removed; none left: show all */
+  if(f==='ALL'||!CATS.includes(f))state.filters=new Set(CATS);
+  else if(state.filters.size===CATS.length)state.filters=new Set([f]);
   else if(state.filters.has(f))state.filters.delete(f);else state.filters.add(f);
+  if(!state.filters.size)state.filters=new Set(CATS);
   render();
 }));
 $('sortBtn').addEventListener('click',()=>{state.sortAsc=!state.sortAsc;render()});
 
 function render(){
-  syncChips();renderGuide();
+  syncChips();renderGuide();renderSave();
   const L=state.items.filter(i=>state.filters.has(i.category)).sort((a,b)=>state.sortAsc?cmp(a,b):cmp(b,a));
-  $('itemCount').textContent=L.length;
+  $('itemCount').textContent=L.length===state.items.length?L.length:L.length+' / '+state.items.length;
   $('timelineList').innerHTML=!state.items.length?'<div class="empty"><p>'+esc(t('empty.text'))+'</p><button class="btn-secondary" data-act="sample">'+esc(t('timeline.sampleBtn'))+'</button></div>':L.map(i=>{
     const meta=FIELDS[i.category].filter(f=>i[f]).map(f=>'<div><strong>'+esc(t('c.'+f))+':</strong> '+esc(i[f])+'</div>').join('');
     const anchor=i.timeMode==='text'&&i.timeText?' <small>('+esc(fd(i.time))+')</small>':'';
     const ms=MS.includes(i.milestone)?'<span class="tag tag-ms">🚩 '+esc(t('ms.'+i.milestone))+'</span>':'';
-    return '<div class="card cat-'+i.category+'"><div class="ch"><div><span class="tag tag-'+CLS[i.category]+'">'+esc(t(CATKEY[i.category]))+'</span><span class="tag tag-phase">'+esc(t('ph.'+i.phase))+'</span>'+ms+'</div>'
+    const ed=i.id===state.editId;
+    return '<div class="card cat-'+i.category+(ed?' editing':'')+'"'+(ed?' aria-current="true"':'')+'><div class="ch"><div>'+(ed?'<span class="tag tag-edit">✎ '+esc(t('timeline.editing'))+'</span>':'')+'<span class="tag tag-'+CLS[i.category]+'">'+esc(t(CATKEY[i.category]))+'</span><span class="tag tag-phase">'+esc(t('ph.'+i.phase))+'</span>'+ms+'</div>'
       +'<div class="ct">⏱️ '+esc(fmtT(i))+anchor+'</div></div><div class="cb">'+esc(i.summary)+'</div>'
       +(meta?'<div class="cm">'+meta+'</div>':'')
       +'<div class="ca">'+(i.category==='CONTEXT_NOTE'?'<button class="btn-xs promote" data-act="promote" data-id="'+esc(i.id)+'">'+esc(t('btn.promote'))+'</button>':'')+'<button class="btn-xs" data-act="edit" data-id="'+esc(i.id)+'">'+esc(t('btn.edit'))+'</button><button class="btn-xs" data-act="del" data-id="'+esc(i.id)+'">'+esc(t('btn.delete'))+'</button></div></div>';
@@ -576,7 +619,7 @@ function generateMarkdown(){
   md+='---\n*'+tr('r.footer')+'*\n';
   lastMd=md;$('markdownOutput').textContent=md;
 }
-['incTitle','incCommander','incTz'].forEach(id=>$(id).addEventListener('input',()=>{state.dirty=true;generateMarkdown()}));
+['incTitle','incCommander','incTz'].forEach(id=>$(id).addEventListener('input',()=>{state.dirty=true;generateMarkdown();renderSave()}));
 
 /* ---------- CSV ---------- */
 const csvCell=v=>{
@@ -609,11 +652,13 @@ $('copyMdBtn').addEventListener('click',()=>{
 });
 
 /* ---------- JSON export / import ---------- */
-$('exportJsonBtn').addEventListener('click',()=>{
+function saveJson(){
   const data={app:'incident-chronology-studio',schemaVersion:5,meta:{title:$('incTitle').value,commander:$('incCommander').value,tz:$('incTz').value},template:{id:state.tpl,na:state.slotNa},items:state.items};
   download(JSON.stringify(data,null,2),'incident-chronology-'+stamp()+'.json','application/json');
-  state.dirty=false;
-});
+  state.dirty=false;savedAt=new Date().toTimeString().slice(0,5);renderSave();toast(t('msg.saved'));
+}
+$('exportJsonBtn').addEventListener('click',saveJson);
+$('saveStatus').addEventListener('click',saveJson);
 const str=(v,n=5000)=>typeof v==='string'?v.slice(0,n):(typeof v==='number'?String(v):'');
 function cleanItem(r){
   if(!r||typeof r!=='object'||!CATS.includes(r.category))return null;
@@ -647,7 +692,7 @@ $('jsonFileInput').addEventListener('change',e=>{
         $('incCommander').value=str(d.meta.commander,200);
         $('incTz').value=str(d.meta.tz,40)||$('incTz').value;
       }
-      endEdit();clearForm();state.dirty=false;render();toast(t('msg.loaded'));
+      endEdit();clearForm();state.dirty=false;savedAt='';render();toast(t('msg.loaded'));
     }catch(err){toast(t('msg.badJson'))}
   };
   rd.onerror=()=>toast(t('msg.badJson'));
@@ -660,7 +705,18 @@ const closeModal=()=>{modal.classList.remove('active');$('openGuide').focus()};
 $('openGuide').addEventListener('click',()=>{modal.classList.add('active');$('closeGuide').focus()});
 $('closeGuide').addEventListener('click',closeModal);
 modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('active'))closeModal()});
+document.addEventListener('keydown',e=>{
+  if(!modal.classList.contains('active'))return;
+  if(e.key==='Escape'){closeModal();return}
+  if(e.key==='Tab'){ /* keep focus inside the dialog */
+    const f=[...modal.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&!x.hidden);
+    if(!f.length)return;
+    const a=f[0],z=f[f.length-1];
+    if(!modal.contains(document.activeElement)){e.preventDefault();a.focus()}
+    else if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}
+    else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+  }
+});
 window.addEventListener('beforeunload',e=>{if(state.dirty&&state.items.length){e.preventDefault();e.returnValue=''}});
 
 /* ---------- sample incidents (fictional) ---------- */
@@ -700,13 +756,13 @@ function loadSample(){
   state.items=d.items.map((o,k)=>({...o,slot:(d.slots&&d.slots[k])||''})).map(cleanItem).filter(Boolean);
   state.tpl=d.tpl||'';state.slotNa={};state.later.clear();
   $('incTitle').value=d.meta.title;$('incCommander').value=d.meta.commander;$('incTz').value=d.meta.tz;
-  endEdit();clearForm();state.dirty=false;render();toast(t('msg.sampleLoaded'));
+  endEdit();clearForm();state.dirty=false;savedAt='';render();toast(t('msg.sampleLoaded'));
 }
 $('sampleBtn').addEventListener('click',loadSample);
 $('clearBtn').addEventListener('click',()=>{
   if(!state.items.length)return;
   if(!confirm(t('msg.confirmClear').replace('{n}',state.items.length)))return;
-  state.items=[];state.tpl='';state.slotNa={};state.later.clear();endEdit();clearForm();state.dirty=false;render();
+  state.items=[];state.tpl='';state.slotNa={};state.later.clear();endEdit();clearForm();state.dirty=false;savedAt='';render();
 });
 
 /* ---------- guide templates: [question, hint] per item ---------- */
@@ -818,7 +874,7 @@ function fillMs(k){
   const d=MSDEF[k];
   endEdit();clearForm();setCat(d[0]);setMode('exact');
   $('phase').value=d[1];$('milestone').value=k;
-  $('summary').focus();window.scrollTo({top:0,behavior:'smooth'});
+  render();showForm();
 }
 
 /* ---------- guide board ---------- */
@@ -853,7 +909,7 @@ function fillSlot(id,unk){
   setCat(unk?'CONTEXT_NOTE':d[1]);setMode('exact');
   $('phase').value=d[2];$('milestone').value=unk?'':d[3];
   if(unk){$('summary').value=t('tpl.unknownPrefix')+q;$('noteVerify').value=q}
-  state.pendingSlot=id;showSlot();$('summary').focus();window.scrollTo({top:0,behavior:'smooth'});
+  state.pendingSlot=id;showSlot();render();showForm();
 }
 const guideClick=e=>{
   const b=e.target.closest('button[data-gact]');if(!b)return;
