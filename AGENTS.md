@@ -120,6 +120,9 @@ Guide templates help beginners see what is left to record. They are prompts, not
 ## 5. UI and accessibility
 
 * Keep the interface usable on narrow screens and with the keyboard alone. Buttons are real `<button>` elements, form controls have `<label for>`, toggles use `aria-pressed`, and the modal handles Escape and focus.
+* Layout: the incident overview is one line under the header; the right side has three tabs (Timeline, Guide, Report) that follow the ARIA tabs pattern (roving `tabindex`, arrow keys, Home and End). The page scrolls as a whole: do not add inner scroll boxes (`max-height` with `overflow`) to the timeline, guide or report. The current tab (`state.view`) and the open guide list (`state.board`) are in-memory UI state and are not exported.
+* The header File menu follows the menu button pattern (`aria-haspopup`, `aria-expanded`, arrow keys, Escape returns focus to the button, a click outside closes it). Clear all stays last, set apart and in the danger colour.
+* Below 1024 px the entry form is a bottom sheet opened by the ＋ button: `role="dialog"` with `aria-modal`, focus kept inside, closed by Escape, ✕, the backdrop or a successful add, with focus returned to where it came from. On wide screens the form stays a normal sticky panel.
 * Destructive actions (delete, clear all, replace on import) ask for confirmation. Closing the tab with unsaved entries triggers the browser's warning.
 * Do not rely on colour alone to convey category, milestone or state. The milestone tag carries a flag symbol and its text label, and every guide status has a symbol and a text label.
 * The N/A reason uses `window.prompt`, like `confirm`, which already asks for confirmation elsewhere. Keep such dialogs short and never block on anything but a direct user action.
@@ -156,6 +159,7 @@ Then check by hand whatever the smoke test does not cover:
 - [ ] CSV: opens in a spreadsheet with Japanese text intact, one row per entry, and a summary that starts with `=` is not run as a formula.
 - [ ] Guide: all four templates render in both languages. Record prefills category, phase and milestone and links the entry on save; Unknown creates a note; N/A keeps its reason; deleting a linked entry reopens the item; statuses and progress survive Save JSON → Load JSON; the report's Open Items section lists unrecorded items and is absent when no template is selected; a hostile `slot` or `template` value in a JSON file is neutralised.
 - [ ] Milestone record bar and Next up: the bar shows ✔ and ○ (with ranges and counts for repeated milestones, and a `text`-mode time shown with `~`), shows ↩ on Closed after a later Reopened entry, and shows no order warning; clicking a step opens the form without saving; Next up shows three unstarted items in template order with nothing held back, Later skips an item and Restore skipped brings it back, and the empty message appears when nothing is left; every CSF label has a description in both languages.
+- [ ] Layout: tabs, File menu and the guide's Show all items work with the mouse and the keyboard; on a phone-sized screen the ＋ button opens the sheet, the sheet traps focus and closes as described, and nothing scrolls sideways.
 - [ ] Both languages render fully (UI, cards, phase names, milestone names, samples, empty state, confirmations).
 - [ ] No new i18n keys are missing from either dictionary.
 

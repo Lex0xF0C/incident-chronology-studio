@@ -42,11 +42,14 @@ This tool keeps those answers in one place, with as little friction as a whitebo
 * **Guide templates (past, now, next)**: pick an incident type and fill in the blanks. Each question opens the entry form with the suggested category, phase and milestone already set. A milestone record bar and a short "next up" list show what has been recorded and what you could record next. See [Guide templates](#guide-templates).
 * **Edit, delete, sort and filter** timeline cards at any time. Click a type in the filter to show only that type, and click more types to add them; each shows how many entries it has. The card you are editing is highlighted.
 * **Fast entry**: press Ctrl+Enter (⌘+Enter on a Mac) to add the entry. A missing timestamp or summary is marked on the field itself. On wide screens the entry form stays in view while you scroll.
+* **One screen, three views**: the incident title, commander and timezone sit on one line under the header. Next to the entry form, tabs switch between **Timeline**, **Guide** and **Report**; the Timeline tab shows the number of entries and the Guide tab shows the progress of the selected template. The page scrolls as a whole, with no small scroll boxes inside it. The tabs work with the arrow keys.
+* **On a phone**: a **＋ Add entry** button stays at the bottom of the screen and opens the entry form as a sheet. The sheet closes after you add an entry, and Escape, ✕ or a tap outside it also closes it.
 * **Markdown report** with key milestones and durations, a chronological timeline table, and one section per category. Unconfirmed notes get their own clearly labelled section. When a guide template is selected, the report also lists the items that are still open. Copy it or download it as `.md`.
 * **English or Japanese report**: choose the report language independently of the UI language. A report never mixes languages; your own entries are never translated.
 * **CSV export** (UTF-8 with BOM, so Excel opens Japanese text correctly). One row per entry, with the time, end time, phase, milestone, linked guide item, summary and every category-specific field in its own column.
 * **JSON save / load** to continue later or hand over to the next shift.
 * **Built-in sample incidents** (English and Japanese) so you can see how it works in one click.
+* **File menu** in the header: Save JSON, Load JSON, Load sample and Clear all. Clear all is set apart in red and asks for confirmation.
 * **English and Japanese UI**, switchable at runtime.
 * **Save status in the header**: it shows whether you have unsaved changes and when you last saved, and saves JSON when clicked. The browser also warns before closing or reloading a tab with unsaved work.
 
@@ -81,7 +84,7 @@ Durations are a reporting aid, not a performance target. Shortening a stage is n
 
 ### Guide templates
 
-Pick an incident type in the Guide panel: *General first-response check*, *Suspected malware infection (endpoint)*, *Suspected ransomware* or *Account takeover / phishing*. The questions are grouped in three columns: **Past** (what happened), **Now** (what is being done) and **Next** (what comes next). Every item shows a short hint, which you can hide.
+Pick an incident type in the Guide tab: *General first-response check*, *Suspected malware infection (endpoint)*, *Suspected ransomware* or *Account takeover / phishing*. The milestone record bar and Next up are always shown. **Show all items** opens the full list of questions, grouped in three columns: **Past** (what happened), **Now** (what is being done) and **Next** (what comes next). Every item shows a short hint, which you can hide.
 
 | State | Meaning |
 |---|---|
@@ -106,8 +109,8 @@ No build tools, no dependencies, no server.
 
 1. Download `index.html` (or clone the repository).
 2. Open it in any modern browser: Chrome, Edge, Firefox or Safari.
-3. Click **Load sample** to explore, or start adding entries.
-4. Before closing the tab, click **Save JSON**. Your data lives only in memory.
+3. Open the **📁 File** menu and choose **Load sample** to explore, or start adding entries.
+4. Before closing the tab, choose **Save JSON** in the same menu (or click the save status). Your data lives only in memory.
 
 You can also host `index.html` on GitHub Pages or any static web server. For sensitive incidents, download the file and open it locally instead: you then depend on no hosting provider at all, and it works fully offline and on air-gapped machines.
 
@@ -187,7 +190,7 @@ The phase list and the milestones follow the general shape of common incident li
 ## Development
 
 * One file: `index.html`. Vanilla HTML5, CSS3 and ES6+. No build step, bundler or package manager.
-* Smoke test: `npm install --no-save playwright && npx playwright install chromium`, then `node tests/smoke.mjs`. It opens `index.html` from `file://` and checks entry, filters, edit, import (including hostile files), exports, both languages and a narrow screen. The app never loads anything from `tests/`.
+* Smoke test: `npm install --no-save playwright && npx playwright install chromium`, then `node tests/smoke.mjs`. It opens `index.html` from `file://` and checks entry, filters, edit, import (including hostile files), exports, both languages, the tabs, the File menu, the guide list toggle and the entry sheet on a narrow screen. The app never loads anything from `tests/`.
 * Contributors and AI coding agents: read [`AGENTS.md`](AGENTS.md) first. It defines the security invariants that every change must keep.
 * All sample data is fictional and uses reserved documentation addresses and names only.
 
