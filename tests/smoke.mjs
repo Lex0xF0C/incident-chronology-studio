@@ -30,6 +30,12 @@ async function open(viewport = { width: 1440, height: 900 }) {
   return { page, errors, requests };
 }
 const cards = page => page.locator('#timelineList .card');
+// The file menu holds Save JSON, Load JSON, Load sample and Clear all.
+async function fileMenu(page, id) {
+  await page.click('#fileBtn');
+  await page.click('#' + id);
+}
+const visible = (page, sel) => page.isVisible(sel);
 async function add(page, cat, summary, time = '2026-11-05T09:00') {
   await page.click(`.cat-btn[data-cat="${cat}"]`);
   await page.fill('#eventTime', time);
@@ -99,7 +105,8 @@ console.log('basics');
   await page.locator('#timelineList .card').first().locator('[data-act="del"]').click();
   check('delete works', await cards(page).count() === 4);
 
-  // markdown and csv
+  // markdown and csv (report tab)
+  await page.click('#tab-report');
   const md = await page.textContent('#markdownOutput');
   check('report has unconfirmed section', md.includes('Context & Potential Notes (Unconfirmed)'));
   await page.fill('#summary', '=HYPERLINK("x")');
@@ -108,6 +115,7 @@ console.log('basics');
   const [csvDl] = await Promise.all([page.waitForEvent('download'), page.click('#dlCsvBtn')]);
   const csv = readFileSync(await csvDl.path(), 'utf8');
   check('csv neutralises formulas', csv.includes(`"'=HYPERLINK`));
+  await page.click('#tab-timeline');
 
   // save json → status → reload into fresh page
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#saveStatus')]);
@@ -151,9 +159,11 @@ console.log('japanese, sample, guide, modal');
   const { page, errors } = await open();
   await page.click('#langToggle');
   check('language toggle marks Japanese', (await page.innerHTML('#langToggle')).includes('<b>日本語</b>'));
-  await page.click('#sampleBtn');
+  check('tab labels in Japanese', (await page.textContent('#tab-guide')).includes('ガイド'));
+  await fileMenu(page, 'sampleBtn');
   check('Japanese sample loads', await cards(page).count() > 5);
   check('guide board renders', await page.locator('#guideBoard .gi').count() > 10);
+  await page.click('#tab-guide');
   await page.click('#hintBtn');
   check('hint toggle off', (await page.getAttribute('#hintBtn', 'aria-pressed')) === 'false');
   const md = await page.textContent('#markdownOutput');
@@ -168,16 +178,97 @@ console.log('japanese, sample, guide, modal');
   await page.close();
 }
 
-// ---------- 4. narrow screen ----------
+// ---------- 4. layout on wide screens: overview line, tabs, file menu, guide board ----------
+console.log('layout (wide)');
+{
+  const { page, errors } = await open();
+  const ys = await page.evaluate(() => ['incTitle', 'incCommander', 'incTz'].map(id => Math.round(document.getElementById(id).getBoundingClientRect().top)));
+  check('overview fields sit on one line', Math.max(...ys) - Math.min(...ys) <= 2, ys.join(','));
+  check('timeline tab selected first', (await page.getAttribute('#tab-timeline', 'aria-selected')) === 'true' && await visible(page, '#pane-timeline') && !(await visible(page, '#pane-guide')) && !(await visible(page, '#pane-report')));
+
+  // file menu
+  check('file menu closed at start', !(await visible(page, '#fileMenu')));
+  await page.click('#fileBtn');
+  check('file menu opens', await visible(page, '#fileMenu') && (await page.getAttribute('#fileBtn', 'aria-expanded')) === 'true');
+  check('first menu item has focus', await page.evaluate(() => document.activeElement.id === 'exportJsonBtn'));
+  await page.keyboard.press('ArrowDown');
+  check('arrow key moves in the menu', await page.evaluate(() => document.activeElement.id === 'importJsonBtn'));
+  check('clear all is set apart as dangerous', (await page.getAttribute('#clearBtn', 'class')).includes('danger') && await page.locator('#fileMenu .sep + #clearBtn').count() === 1);
+  await page.keyboard.press('Escape');
+  check('Escape closes the menu and returns focus', !(await visible(page, '#fileMenu')) && await page.evaluate(() => document.activeElement.id === 'fileBtn'));
+  await page.click('#fileBtn');
+  await page.click('h1');
+  check('clicking outside closes the menu', !(await visible(page, '#fileMenu')));
+  await fileMenu(page, 'sampleBtn');
+  check('sample loads from the menu, menu closes', await cards(page).count() > 5 && !(await visible(page, '#fileMenu')));
+  check('timeline tab shows the count', (await page.textContent('#tab-timeline')).includes(String(await cards(page).count())));
+
+  // one scroll area: no inner scrolling in the timeline, guide or report
+  const inner = await page.evaluate(() => ['timelineList', 'guideBoard', 'markdownOutput'].map(id => getComputedStyle(document.getElementById(id)).overflowY));
+  check('no inner vertical scroll areas', inner.every(v => v === 'visible'), inner.join(','));
+  check('page itself scrolls', await page.evaluate(() => document.documentElement.scrollHeight > innerHeight));
+
+  // tabs and keyboard
+  await page.click('#tab-guide');
+  check('guide tab opens', await visible(page, '#pane-guide') && !(await visible(page, '#pane-timeline')) && (await page.getAttribute('#tab-guide', 'aria-selected')) === 'true');
+  check('guide tab shows progress', /\d+\/\d+/.test(await page.textContent('#tabCountGuide')));
+  await page.focus('#tab-guide');
+  await page.keyboard.press('ArrowRight');
+  check('ArrowRight moves to the report tab', await visible(page, '#pane-report') && await page.evaluate(() => document.activeElement.id === 'tab-report'));
+  await page.keyboard.press('Home');
+  check('Home moves to the first tab', await visible(page, '#pane-timeline'));
+  await page.click('#tab-guide');
+
+  // guide: bar and Next up always shown, full board behind a button
+  check('milestone bar and Next up shown', await visible(page, '#stepper') && await visible(page, '#guideNext'));
+  check('full board collapsed by default', !(await visible(page, '#guideBoard')) && (await page.getAttribute('#boardToggle', 'aria-expanded')) === 'false');
+  await page.click('#boardToggle');
+  check('board opens', await visible(page, '#guideBoard') && (await page.getAttribute('#boardToggle', 'aria-expanded')) === 'true');
+  await page.locator('#guideNext [data-gact="fill"]').first().click();
+  check('Record from the guide keeps the guide tab and fills the form', await visible(page, '#pane-guide') && await visible(page, '#slotBox'));
+  check('no entry sheet on wide screens', !(await page.evaluate(() => document.body.classList.contains('sheet-open'))) && !(await visible(page, '#recordFab')));
+  check('no console errors', errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+
+// ---------- 5. narrow screen: entry sheet ----------
 console.log('narrow screen');
 {
   const { page, errors } = await open({ width: 390, height: 844 });
-  await page.click('#sampleBtn');
+  const sheetOpen = () => page.evaluate(() => document.body.classList.contains('sheet-open'));
+  const settle = () => page.waitForTimeout(400);
+  check('add button shown, form hidden', await visible(page, '#recordFab') && !(await visible(page, '#formPanel')));
+  await page.click('#recordFab');
+  await settle();
+  check('add button opens the sheet', await sheetOpen() && await visible(page, '#formPanel') && (await page.getAttribute('#formPanel', 'role')) === 'dialog');
+  const box = await page.evaluate(() => { const r = document.getElementById('formPanel').getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });
+  check('sheet rises from the bottom', box.bottom <= 845 && box.top > 0, JSON.stringify(box));
+  for (let k = 0; k < 40; k++) await page.keyboard.press('Tab');
+  check('focus stays in the sheet', await page.evaluate(() => document.getElementById('formPanel').contains(document.activeElement)));
+  await page.keyboard.press('Escape');
+  await settle();
+  check('Escape closes the sheet and returns focus', !(await sheetOpen()) && await page.evaluate(() => document.activeElement.id === 'recordFab'));
+
+  // add an entry through the sheet
+  await page.click('#recordFab');
+  await settle();
+  await page.fill('#eventTime', '2026-11-05T09:00');
+  await page.fill('#summary', 'Phone entry');
+  await page.click('#addBtn');
+  await settle();
+  check('adding closes the sheet and adds the card', !(await sheetOpen()) && await cards(page).count() === 1);
+
+  // editing opens the sheet; the backdrop closes it
+  await fileMenu(page, 'sampleBtn');
   await page.locator('#timelineList .card').nth(2).locator('[data-act="edit"]').click();
-  await page.waitForTimeout(1500);
-  const top = await page.evaluate(() => document.getElementById('formPanel').getBoundingClientRect().top);
-  check('edit brings the form into view', top > -50 && top < 300, 'top=' + top);
+  await settle();
+  check('edit opens the sheet', await sheetOpen() && await page.locator('#timelineList .card.editing').count() === 1);
+  await page.mouse.click(195, 20);
+  await settle();
+  check('backdrop closes the sheet', !(await sheetOpen()));
   check('no horizontal scroll', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.click('#tab-report');
+  check('no horizontal scroll on the report tab', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   check('no console errors', errors.length === 0, errors.join(' | '));
   await page.close();
 }

@@ -10,7 +10,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans JP",sans-serif;line-height:1.5;padding:1rem}
-header{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center;padding-bottom:1rem;border-bottom:1px solid var(--bd);margin-bottom:1.5rem}
+header{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center;padding-bottom:.75rem;border-bottom:1px solid var(--bd);margin-bottom:.75rem}
 h1{font-size:1.2rem;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
 .badge{background:rgba(52,211,153,.1);color:var(--green);border:1px solid rgba(52,211,153,.3);font-size:.75rem;padding:.15rem .5rem;border-radius:9999px;font-weight:500}
 .hc{display:flex;gap:.5rem;flex-wrap:wrap}
@@ -48,7 +48,7 @@ textarea{resize:vertical;min-height:70px}
 .ab select{width:auto;padding:.3rem .5rem;font-size:.8rem}
 .chip{font-size:.75rem;padding:.2rem .5rem;border-radius:.25rem;border:1px solid var(--bd);background:var(--bg);color:var(--muted);cursor:pointer}
 .chip.active{background:var(--bg3);color:var(--text);border-color:var(--blue)}
-.tl{display:flex;flex-direction:column;gap:.75rem;max-height:550px;overflow-y:auto;padding-right:.25rem}
+.tl{display:flex;flex-direction:column;gap:.75rem}
 .card{background:var(--bg);border:1px solid var(--bd);border-left:4px solid var(--bd);border-radius:.375rem;padding:.85rem;display:flex;flex-direction:column;gap:.5rem}
 .card.cat-OBSERVED_EVENT{border-left-color:var(--blue)}.card.cat-DECISION{border-left-color:var(--purple)}.card.cat-ACTION{border-left-color:var(--green)}.card.cat-COMMUNICATION{border-left-color:var(--amber)}.card.cat-CONTEXT_NOTE{border-left-color:var(--teal);border-left-style:dashed}
 .ch{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;flex-wrap:wrap}
@@ -57,7 +57,7 @@ textarea{resize:vertical;min-height:70px}
 .tag-ms{background:transparent;color:var(--amber);border:1px solid var(--amber)}
 .gnote{font-size:.75rem;color:var(--muted)}
 .gprog{font-size:.8rem;color:var(--amber);font-weight:600}
-.gboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.75rem;max-height:520px;overflow-y:auto;padding-right:.25rem}
+.gboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.75rem}
 .gcol{display:flex;flex-direction:column;gap:.5rem;min-width:0}
 .gcol h3{font-size:.85rem;color:var(--blue)}
 .gi{background:var(--bg);border:1px solid var(--bd);border-radius:.375rem;padding:.6rem;display:flex;flex-direction:column;gap:.35rem}
@@ -82,7 +82,7 @@ textarea{resize:vertical;min-height:70px}
 .cb{font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .cm{font-size:.75rem;color:var(--muted);background:rgba(255,255,255,.03);padding:.4rem;border-radius:.25rem;display:flex;flex-direction:column;gap:.25rem;overflow-wrap:anywhere}
 .ca{display:flex;justify-content:flex-end;gap:.4rem}
-.md{font-family:var(--mono);font-size:.8rem;background:var(--bg);color:#e2e8f0;border:1px solid var(--bd);border-radius:.375rem;padding:.85rem;height:350px;overflow:auto;white-space:pre-wrap}
+.md{font-family:var(--mono);font-size:.8rem;background:var(--bg);color:#e2e8f0;border:1px solid var(--bd);border-radius:.375rem;padding:.85rem;min-height:200px;overflow-x:auto;white-space:pre-wrap}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;justify-content:center;align-items:center;padding:1rem}
 .modal.active{display:flex}
 .mc{background:var(--bg2);border:1px solid var(--bd);border-radius:.5rem;max-width:600px;width:100%;max-height:85vh;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:1rem}
@@ -102,6 +102,44 @@ input.invalid,textarea.invalid{border-color:var(--rose)}
 .card.editing{outline:2px solid var(--blue);outline-offset:2px}
 .tag-edit{background:var(--blue);color:#0f172a}
 @media(min-width:1024px){#formPanel{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);overflow-y:auto}}
+/* P1 layout: one-line overview, view tabs, file menu, entry sheet on narrow screens */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.metabar{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.5rem 1rem;margin-bottom:1rem}
+.mf{display:flex;align-items:center;gap:.5rem;min-width:0}.mf label{white-space:nowrap;font-size:.75rem}.mf input{padding:.35rem .6rem;font-size:.85rem;min-width:0}
+.work{display:flex;flex-direction:column;min-width:0}
+.tabs{display:flex;gap:.25rem;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5;background:var(--bg);padding-top:.25rem;overflow-x:auto}
+.tab{background:transparent;border:1px solid transparent;border-bottom:none;color:var(--muted);padding:.55rem 1rem;border-radius:.375rem .375rem 0 0;font-size:.9rem;font-weight:600;cursor:pointer;margin-bottom:-1px;white-space:nowrap;font-family:inherit}
+.tab:hover{color:var(--text)}
+.tab[aria-selected=true]{background:var(--bg2);border-color:var(--bd);color:var(--text);border-bottom:1px solid var(--bg2)}
+.tab .cnt{font-family:var(--mono);font-size:.75rem;color:var(--muted);margin-left:.35rem}
+.pane{border-top:none;border-radius:0 0 .5rem .5rem}
+.panel-title.plain{border:none;padding:0}
+.chips.filters{align-items:center;padding-top:.5rem;border-top:1px dashed var(--bd)}
+.flabel{font-size:.75rem;color:var(--muted);font-weight:600}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:.5rem;border-bottom:1px solid var(--bd);padding-bottom:.5rem}
+.ph .panel-title{border:none;padding:0}
+#closeSheet{display:none}
+.menu{position:relative}
+.menu-pop{position:absolute;right:0;top:calc(100% + .25rem);background:var(--bg2);border:1px solid var(--bd);border-radius:.5rem;padding:.35rem;min-width:220px;display:flex;flex-direction:column;gap:.15rem;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.menu-pop button{background:transparent;border:none;color:var(--text);text-align:left;padding:.5rem .75rem;border-radius:.375rem;font-size:.85rem;cursor:pointer;font-family:inherit}
+.menu-pop button:hover,.menu-pop button:focus-visible{background:var(--bg3)}
+.menu-pop .sep{height:1px;background:var(--bd);margin:.25rem 0}
+.menu-pop .danger{color:var(--rose)}
+.menu-pop .danger:hover,.menu-pop .danger:focus-visible{background:rgba(244,63,94,.15)}
+#boardToggle{align-self:flex-start}
+.fab,#sheetBackdrop{display:none}
+@media(max-width:1023.98px){
+ body{padding-bottom:5rem}
+ #formPanel{position:fixed;left:0;right:0;bottom:0;z-index:90;max-height:88vh;overflow-y:auto;border-radius:1rem 1rem 0 0;border-bottom:none;transform:translateY(105%);visibility:hidden;transition:transform .2s ease,visibility .2s}
+ body.sheet-open{overflow:hidden}
+ body.sheet-open #formPanel{transform:none;visibility:visible}
+ body.sheet-open #sheetBackdrop{display:block;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80}
+ #closeSheet{display:inline-block}
+ .fab{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:1rem;z-index:70;background:var(--blue);color:#0f172a;font-weight:700;border:none;border-radius:9999px;padding:.8rem 1.75rem;font-size:1rem;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer;font-family:inherit}
+ body.sheet-open .fab{display:none}
+ #toast{bottom:5rem!important}
+}
+@media(prefers-reduced-motion:reduce){#formPanel{transition:none}}
 #toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--blue);padding:.5rem 1rem;border-radius:.375rem;font-size:.85rem;z-index:200;max-width:90vw}
 </style>
 </head>
@@ -110,14 +148,32 @@ input.invalid,textarea.invalid{border-color:var(--rose)}
   <h1><span>🛡️ Incident Chronology Studio</span><span class="badge" data-i18n="header.privacy"></span></h1>
   <div class="hc">
     <button class="btn-header savest" id="saveStatus"></button>
+    <div class="menu" id="fileWrap">
+      <button class="btn-header" id="fileBtn" aria-haspopup="true" aria-expanded="false" aria-controls="fileMenu"><span data-i18n="file.menu"></span> ▾</button>
+      <div class="menu-pop" id="fileMenu" role="menu" hidden>
+        <button type="button" role="menuitem" id="exportJsonBtn" data-i18n="timeline.exportBtn"></button>
+        <button type="button" role="menuitem" id="importJsonBtn" data-i18n="timeline.importBtn"></button>
+        <button type="button" role="menuitem" id="sampleBtn" data-i18n="timeline.sampleBtn"></button>
+        <div class="sep" role="separator"></div>
+        <button type="button" role="menuitem" class="danger" id="clearBtn" data-i18n="timeline.clearBtn"></button>
+      </div>
+      <input type="file" id="jsonFileInput" accept=".json,application/json" hidden>
+    </div>
     <button class="btn-header" id="langToggle"></button>
     <button class="btn-header" id="openGuide" data-i18n="header.guideBtn"></button>
   </div>
 </header>
 
+<section class="metabar" aria-labelledby="metaTitle">
+  <h2 class="sr" id="metaTitle" data-i18n="meta.title"></h2>
+  <div class="mf"><label for="incTitle" data-i18n="meta.nameLabel"></label><input type="text" id="incTitle" data-i18n-ph="meta.namePh"></div>
+  <div class="mf"><label for="incCommander" data-i18n="meta.commanderLabel"></label><input type="text" id="incCommander" data-i18n-ph="meta.commanderPh"></div>
+  <div class="mf"><label for="incTz" data-i18n="meta.tzLabel"></label><input type="text" id="incTz" maxlength="40"></div>
+</section>
+
 <main class="app">
-<section class="panel" id="formPanel">
-  <h2 class="panel-title" data-i18n="form.title"></h2>
+<section class="panel" id="formPanel" aria-labelledby="formTitle">
+  <div class="ph"><h2 class="panel-title" id="formTitle" data-i18n="form.title"></h2><button type="button" class="btn-xs" id="closeSheet" data-i18n-al="sheet.close">✕</button></div>
   <div class="slotbox" id="slotBox" hidden></div>
 
   <div class="fg">
@@ -187,48 +243,22 @@ input.invalid,textarea.invalid{border-color:var(--rose)}
   <div class="fnote" data-i18n="form.shortcut"></div>
 </section>
 
-<section style="display:flex;flex-direction:column;gap:1.5rem;min-width:0">
-  <div class="panel">
-    <h2 class="panel-title" data-i18n="meta.title"></h2>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.75rem">
-      <div class="fg"><label for="incTitle" data-i18n="meta.nameLabel"></label><input type="text" id="incTitle" data-i18n-ph="meta.namePh"></div>
-      <div class="fg"><label for="incCommander" data-i18n="meta.commanderLabel"></label><input type="text" id="incCommander" data-i18n-ph="meta.commanderPh"></div>
-      <div class="fg"><label for="incTz" data-i18n="meta.tzLabel"></label><input type="text" id="incTz" maxlength="40"></div>
-    </div>
+<section class="work">
+  <div class="tabs" role="tablist" id="viewTabs" data-i18n-al="tab.label">
+    <button type="button" class="tab" role="tab" id="tab-timeline" data-view="timeline" aria-controls="pane-timeline" aria-selected="true"><span data-i18n="tab.timeline"></span><span class="cnt" id="tabCountTl"></span></button>
+    <button type="button" class="tab" role="tab" id="tab-guide" data-view="guide" aria-controls="pane-guide" aria-selected="false" tabindex="-1"><span data-i18n="tab.guide"></span><span class="cnt" id="tabCountGuide"></span></button>
+    <button type="button" class="tab" role="tab" id="tab-report" data-view="report" aria-controls="pane-report" aria-selected="false" tabindex="-1"><span data-i18n="tab.report"></span></button>
   </div>
 
-  <div class="panel">
+  <div class="panel pane" role="tabpanel" id="pane-timeline" aria-labelledby="tab-timeline">
     <div class="tc">
-      <h2 class="panel-title" style="border:none;padding:0" data-i18n="tpl.title"></h2>
-      <div class="ab">
-        <label for="tplSelect" data-i18n="tpl.pick"></label>
-        <select id="tplSelect"></select>
-        <button class="btn-secondary" id="hintBtn" aria-pressed="true" data-i18n="tpl.hints"></button>
-      </div>
-    </div>
-    <div class="gnote" data-i18n="tpl.disclaimer"></div>
-    <div class="gnote" data-i18n="tpl.step.title"></div>
-    <div class="stepper" id="stepper"></div>
-    <div class="gnext" id="guideNext" hidden></div>
-    <div class="gprog" id="tplProgress"></div>
-    <div class="gboard" id="guideBoard"></div>
-    <details class="gdet" id="csfDetails"><summary data-i18n="tpl.csfLegend"></summary><div id="csfList"></div></details>
-  </div>
-
-  <div class="panel">
-    <div class="tc">
-      <h2 class="panel-title" style="border:none;padding:0"><span data-i18n="timeline.title"></span> (<span id="itemCount">0</span>)</h2>
+      <h2 class="panel-title plain"><span data-i18n="timeline.title"></span> (<span id="itemCount">0</span>)</h2>
       <div class="ab">
         <button class="btn-secondary" id="sortBtn" data-i18n="timeline.sortBtn"></button>
-        <button class="btn-secondary" id="exportJsonBtn" data-i18n="timeline.exportBtn"></button>
-        <button class="btn-secondary" id="importJsonBtn" data-i18n="timeline.importBtn"></button>
-        <button class="btn-secondary" id="sampleBtn" data-i18n="timeline.sampleBtn"></button>
-        <button class="btn-secondary" id="clearBtn" data-i18n="timeline.clearBtn"></button>
-        <input type="file" id="jsonFileInput" accept=".json,application/json" hidden>
       </div>
     </div>
-    <div class="chips" style="align-items:center;padding-top:.5rem;border-top:1px dashed var(--bd)">
-      <span style="font-size:.75rem;color:var(--muted);font-weight:600" data-i18n="timeline.filterLabel"></span>
+    <div class="chips filters">
+      <span class="flabel" data-i18n="timeline.filterLabel"></span>
       <button class="chip" data-filter="ALL"><span data-i18n="filter.all"></span> <span class="cnt"></span></button>
       <button class="chip" data-filter="OBSERVED_EVENT"><span data-i18n="filter.observed"></span> <span class="cnt"></span></button>
       <button class="chip" data-filter="DECISION"><span data-i18n="filter.dec"></span> <span class="cnt"></span></button>
@@ -240,9 +270,28 @@ input.invalid,textarea.invalid{border-color:var(--rose)}
     <div class="tl" id="timelineList"></div>
   </div>
 
-  <div class="panel">
+  <div class="panel pane" role="tabpanel" id="pane-guide" aria-labelledby="tab-guide" hidden>
     <div class="tc">
-      <h2 class="panel-title" style="border:none;padding:0" data-i18n="report.title"></h2>
+      <h2 class="panel-title plain" data-i18n="tpl.title"></h2>
+      <div class="ab">
+        <label for="tplSelect" data-i18n="tpl.pick"></label>
+        <select id="tplSelect"></select>
+        <button class="btn-secondary" id="hintBtn" aria-pressed="true" data-i18n="tpl.hints"></button>
+      </div>
+    </div>
+    <div class="gnote" data-i18n="tpl.disclaimer"></div>
+    <div class="gnote" data-i18n="tpl.step.title"></div>
+    <div class="stepper" id="stepper"></div>
+    <div class="gnext" id="guideNext" hidden></div>
+    <div class="gprog" id="tplProgress"></div>
+    <button type="button" class="btn-secondary" id="boardToggle" aria-expanded="false" aria-controls="guideBoard" hidden></button>
+    <div class="gboard" id="guideBoard"></div>
+    <details class="gdet" id="csfDetails"><summary data-i18n="tpl.csfLegend"></summary><div id="csfList"></div></details>
+  </div>
+
+  <div class="panel pane" role="tabpanel" id="pane-report" aria-labelledby="tab-report" hidden>
+    <div class="tc">
+      <h2 class="panel-title plain" data-i18n="report.title"></h2>
       <div class="ab">
         <label for="reportLang" data-i18n="report.langLabel"></label>
         <select id="reportLang"><option value="en">English</option><option value="ja">日本語</option></select>
@@ -264,6 +313,8 @@ input.invalid,textarea.invalid{border-color:var(--rose)}
     <div class="gs"><h3 data-i18n="guide.sec3Title"></h3><p data-i18n="guide.sec3Body"></p></div>
   </div>
 </div>
+<button type="button" class="fab" id="recordFab" aria-controls="formPanel" data-i18n="fab.record"></button>
+<div id="sheetBackdrop"></div>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -296,7 +347,7 @@ en:{
 "c.basis":"Basis","c.verify":"To verify",
 "msg.promote":"Add the confirming evidence, then save. Cancel keeps it as a note.",
 "timeline.sampleBtn":"📂 Load sample","timeline.clearBtn":"Clear all",
-"empty.text":"No entries yet. Add a note on the left, or load a sample incident to see how it works.",
+"empty.text":"No entries yet. Add a note with the entry form, or load a sample incident to see how it works.",
 "msg.confirmSample":"Replace the current {n} entries with the sample incident?","msg.confirmClear":"Delete all {n} entries? (Save JSON first if you need them.)","msg.sampleLoaded":"Sample loaded. Everything here is fictional.",
 "report.title":"Auto-Generated Markdown Report","report.copyBtn":"📋 Copy Markdown","report.dlBtn":"⬇️ Download .md",
 "msg.empty":"Please enter a timestamp and an event summary.","msg.confirmDel":"Delete this entry?","msg.confirmReplace":"Replace the current {n} entries with the loaded file?",
@@ -329,7 +380,10 @@ en:{
 "tpl.step.title":"Milestone record: when each was reached (click one to add an entry)","tpl.next.title":"Next up (3)","tpl.next.none":"Nothing left to start. Review the ❓ unknown items.",
 "tpl.next.note":"The order is only a guide. Record things in any order, and set aside what is not relevant right now.","tpl.csfLegend":"What the CSF labels mean",
 "tpl.step.reopen":"reopened","tpl.btn.later":"Later","tpl.next.reset":"Restore skipped ({n})",
-"r.first":"First","r.last":"Last","r.th.last":"Last","r.th.count":"Entries","r.th.durationLast":"To last record"
+"r.first":"First","r.last":"Last","r.th.last":"Last","r.th.count":"Entries","r.th.durationLast":"To last record",
+"file.menu":"📁 File","tab.label":"Views","tab.timeline":"Timeline","tab.guide":"Guide","tab.report":"Report",
+"tpl.board.show":"Show all items ({n})","tpl.board.hide":"Hide all items",
+"fab.record":"＋ Add entry","sheet.close":"Close the entry form","msg.added":"Added to the timeline.","msg.updated":"Entry updated."
 },
 ja:{
 "header.privacy":"100% ローカル動作 / 外部通信なし","header.guideBtn":"💡 メモのコツ (Tips)",
@@ -359,7 +413,7 @@ ja:{
 "c.basis":"根拠","c.verify":"要確認",
 "msg.promote":"確認できた証拠を追記して保存してください。キャンセルするとメモのままです。",
 "timeline.sampleBtn":"📂 サンプルを読み込む","timeline.clearBtn":"全消去",
-"empty.text":"まだエントリーがありません。左のフォームからメモを追加するか、サンプルの事例を読み込んで使い方を確認できます。",
+"empty.text":"まだエントリーがありません。入力フォームからメモを追加するか、サンプルの事例を読み込んで使い方を確認できます。",
 "msg.confirmSample":"現在の {n} 件を、サンプル事例で置き換えますか？","msg.confirmClear":"{n} 件すべてを削除しますか？（必要なら先にJSON保存してください）","msg.sampleLoaded":"サンプルを読み込みました。内容はすべて架空です。",
 "report.title":"自動生成インシデントレポート (Markdown)","report.copyBtn":"📋 コピー","report.dlBtn":"⬇️ .md保存",
 "msg.empty":"日時と概要を入力してください。","msg.confirmDel":"このエントリーを削除しますか？","msg.confirmReplace":"現在の {n} 件を、読み込んだファイルの内容で置き換えますか？",
@@ -392,7 +446,10 @@ ja:{
 "tpl.step.title":"マイルストーンの記録状況: いつ到達したか（クリックでエントリーを追加）","tpl.next.title":"次にやること（3件）","tpl.next.none":"着手していない項目はありません。❓不明の項目を見直してください。",
 "tpl.next.note":"並び順は目安です。どの順番でも記録でき、いま関係のない項目は後回しにできます。","tpl.csfLegend":"CSF 参考ラベルの意味",
 "tpl.step.reopen":"再開中","tpl.btn.later":"後で","tpl.next.reset":"後回しを戻す（{n}件）",
-"r.first":"初回","r.last":"最終","r.th.last":"最終","r.th.count":"件数","r.th.durationLast":"最終記録まで"
+"r.first":"初回","r.last":"最終","r.th.last":"最終","r.th.count":"件数","r.th.durationLast":"最終記録まで",
+"file.menu":"📁 ファイル","tab.label":"表示の切り替え","tab.timeline":"タイムライン","tab.guide":"ガイド","tab.report":"レポート",
+"tpl.board.show":"全項目を見る（{n}件）","tpl.board.hide":"全項目を閉じる",
+"fab.record":"＋ 記録する","sheet.close":"入力フォームを閉じる","msg.added":"タイムラインに追加しました。","msg.updated":"エントリーを更新しました。"
 }};
 
 const $=id=>document.getElementById(id);
@@ -426,7 +483,7 @@ const hasTI=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(TI,id
 const tplIds=id=>{const a=[...CORE,...(EXTRA[id]||[])];return COLS.flatMap(c=>a.filter(x=>TI[x][0]===c))};
 const itx=(id,l)=>(TPLT[l]&&TPLT[l][id])||TPLT.en[id]||[id,''];
 let lang='en',rlang='en',savedAt='';
-const state={category:'OBSERVED_EVENT',sortAsc:true,filters:new Set(CATS),items:[],editId:null,dirty:false,tpl:'',slotNa:{},hints:true,pendingSlot:'',later:new Set()};
+const state={category:'OBSERVED_EVENT',sortAsc:true,filters:new Set(CATS),items:[],editId:null,dirty:false,tpl:'',slotNa:{},hints:true,pendingSlot:'',later:new Set(),view:'timeline',board:false};
 const t=k=>i18n[lang][k]??i18n.en[k]??k;
 const tr=k=>i18n[rlang][k]??i18n.en[k]??k;
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -456,6 +513,7 @@ function updateLang(l){
   lang=l;rlang=l;$('reportLang').value=l;document.documentElement.lang=l;document.title='Incident Chronology Studio';
   document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
   document.querySelectorAll('[data-i18n-ph]').forEach(e=>e.placeholder=t(e.dataset.i18nPh));
+  document.querySelectorAll('[data-i18n-al]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.i18nAl)));
   const lt=$('langToggle');lt.innerHTML='🌐 '+(l==='ja'?'English / <b>日本語</b>':'<b>English</b> / 日本語');lt.setAttribute('aria-label',t('header.langLabel'));
   fillPhases();fillMilestones();fillTemplates();setAddLabel();showSlot();render();
 }
@@ -480,8 +538,8 @@ function clearForm(){
 }
 function endEdit(){state.editId=null;$('cancelEdit').hidden=true;setAddLabel();clearErrors()}
 const wide=()=>window.matchMedia('(min-width:1024px)').matches;
-/* bring the entry form into view: on wide screens it is sticky and already visible */
-function showForm(){if(!wide())$('formPanel').scrollIntoView({behavior:'smooth',block:'start'});$('summary').focus({preventScroll:true})}
+/* bring the entry form into view: on wide screens it is sticky and already visible; on narrow screens it opens as a sheet */
+function showForm(){openSheet();$('summary').focus({preventScroll:true})}
 function setErr(id,on){$(id).classList.toggle('invalid',on);$(id).setAttribute('aria-invalid',on);$(id+'Err').hidden=!on}
 function clearErrors(){setErr('eventTime',false);setErr('summary',false)}
 ['eventTime','summary'].forEach(id=>$(id).addEventListener('input',()=>{if($(id).value.trim())setErr(id,false)}));
@@ -496,16 +554,17 @@ function promote(id){
   const it=state.items.find(i=>i.id===id);if(!it)return;
   startEdit(id);setCat('OBSERVED_EVENT');$('eventEvidence').value=it.basis||'';toast(t('msg.promote'));
 }
-$('cancelEdit').addEventListener('click',()=>{endEdit();clearForm();render()});
+$('cancelEdit').addEventListener('click',()=>{endEdit();clearForm();render();closeSheet()});
 $('addBtn').addEventListener('click',()=>{
   const it={category:state.category,timeMode:$('timeMode').value,time:$('eventTime').value,timeEnd:$('timeEnd').value,timeText:$('timeText').value.trim(),phase:$('phase').value,milestone:$('milestone').value,slot:state.pendingSlot,summary:$('summary').value.trim()};
   if(!it.summary||!it.time){setErr('eventTime',!it.time);setErr('summary',!it.summary);$(it.time?'summary':'eventTime').focus();toast(t('msg.empty'));return}
   clearErrors();
   FIELDS[it.category].forEach(f=>it[f]=$(IDF[f]).value.trim());
+  const was=!!state.editId;
   if(state.editId){const x=state.items.findIndex(i=>i.id===state.editId);if(x>=0)state.items[x]={...it,id:state.editId};endEdit()}
   else state.items.push({...it,id:uid()});
   clearForm();touch();
-  if(wide())$('summary').focus({preventScroll:true});
+  if(wide())$('summary').focus({preventScroll:true});else{closeSheet();toast(t(was?'msg.updated':'msg.added'))}
 });
 $('formPanel').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();$('addBtn').click()}});
 function touch(){state.dirty=true;render()}
@@ -552,6 +611,7 @@ function render(){
   syncChips();renderGuide();renderSave();
   const L=state.items.filter(i=>state.filters.has(i.category)).sort((a,b)=>state.sortAsc?cmp(a,b):cmp(b,a));
   $('itemCount').textContent=L.length===state.items.length?L.length:L.length+' / '+state.items.length;
+  $('tabCountTl').textContent=state.items.length;
   $('timelineList').innerHTML=!state.items.length?'<div class="empty"><p>'+esc(t('empty.text'))+'</p><button class="btn-secondary" data-act="sample">'+esc(t('timeline.sampleBtn'))+'</button></div>':L.map(i=>{
     const meta=FIELDS[i.category].filter(f=>i[f]).map(f=>'<div><strong>'+esc(t('c.'+f))+':</strong> '+esc(i[f])+'</div>').join('');
     const anchor=i.timeMode==='text'&&i.timeText?' <small>('+esc(fd(i.time))+')</small>':'';
@@ -705,18 +765,73 @@ const closeModal=()=>{modal.classList.remove('active');$('openGuide').focus()};
 $('openGuide').addEventListener('click',()=>{modal.classList.add('active');$('closeGuide').focus()});
 $('closeGuide').addEventListener('click',closeModal);
 modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+/* keep Tab focus inside an open dialog or sheet */
+function trapTab(e,box){
+  const f=[...box.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&!x.hidden&&x.getClientRects().length);
+  if(!f.length)return;
+  const a=f[0],z=f[f.length-1];
+  if(!box.contains(document.activeElement)){e.preventDefault();a.focus()}
+  else if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}
+  else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+}
 document.addEventListener('keydown',e=>{
-  if(!modal.classList.contains('active'))return;
-  if(e.key==='Escape'){closeModal();return}
-  if(e.key==='Tab'){ /* keep focus inside the dialog */
-    const f=[...modal.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&!x.hidden);
-    if(!f.length)return;
-    const a=f[0],z=f[f.length-1];
-    if(!modal.contains(document.activeElement)){e.preventDefault();a.focus()}
-    else if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}
-    else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+  if(e.isComposing)return;
+  if(modal.classList.contains('active')){
+    if(e.key==='Escape'){closeModal();return}
+    if(e.key==='Tab')trapTab(e,modal);
+  }else if(sheetOpen()){
+    if(e.key==='Escape'){e.preventDefault();closeSheet();return}
+    if(e.key==='Tab')trapTab(e,$('formPanel'));
   }
 });
+
+/* ---------- view tabs, file menu and entry sheet (UI state only: nothing is stored or exported) ---------- */
+const VIEWS=['timeline','guide','report'];
+function setView(v,focus){
+  if(!VIEWS.includes(v))return;
+  state.view=v;
+  VIEWS.forEach(k=>{const b=$('tab-'+k),on=k===v;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('pane-'+k).hidden=!on});
+  if(focus)$('tab-'+v).focus();
+}
+$('viewTabs').addEventListener('click',e=>{const b=e.target.closest('[role="tab"]');if(b)setView(b.dataset.view)});
+$('viewTabs').addEventListener('keydown',e=>{
+  const i=VIEWS.indexOf(state.view),n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:VIEWS.length-1}[e.key];
+  if(n===undefined)return;
+  e.preventDefault();setView(VIEWS[(n+VIEWS.length)%VIEWS.length],true);
+});
+const fileBtn=$('fileBtn'),fileMenu=$('fileMenu');
+const menuItems=()=>[...fileMenu.querySelectorAll('button')];
+function setMenu(open,focusFirst){fileMenu.hidden=!open;fileBtn.setAttribute('aria-expanded',open);if(open&&focusFirst)menuItems()[0].focus()}
+fileBtn.addEventListener('click',()=>setMenu(fileMenu.hidden,true));
+fileMenu.addEventListener('click',e=>{if(e.target.closest('button')){setMenu(false);fileBtn.focus()}});
+fileMenu.addEventListener('keydown',e=>{
+  const L=menuItems(),i=L.indexOf(document.activeElement);
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setMenu(false);fileBtn.focus()}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();L[(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length].focus()}
+  else if(e.key==='Home'||e.key==='End'){e.preventDefault();L[e.key==='Home'?0:L.length-1].focus()}
+  else if(e.key==='Tab')setMenu(false);
+});
+document.addEventListener('click',e=>{if(!fileMenu.hidden&&!e.target.closest('#fileWrap'))setMenu(false)});
+const sheetOpen=()=>document.body.classList.contains('sheet-open');
+let sheetReturn=null;
+function openSheet(){
+  if(wide()||sheetOpen())return;
+  sheetReturn=document.activeElement;
+  document.body.classList.add('sheet-open');
+  const p=$('formPanel');p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');
+}
+function closeSheet(noFocus){
+  if(!sheetOpen())return;
+  document.body.classList.remove('sheet-open');
+  const p=$('formPanel');p.removeAttribute('role');p.removeAttribute('aria-modal');
+  const r=sheetReturn&&document.contains(sheetReturn)&&sheetReturn.getClientRects().length?sheetReturn:$('recordFab');
+  sheetReturn=null;
+  if(!noFocus)r.focus({preventScroll:true});
+}
+$('recordFab').addEventListener('click',()=>{openSheet();document.querySelector('.cat-btn.active').focus({preventScroll:true})});
+$('closeSheet').addEventListener('click',()=>closeSheet());
+$('sheetBackdrop').addEventListener('click',()=>closeSheet());
+window.matchMedia('(min-width:1024px)').addEventListener('change',e=>{if(e.matches)closeSheet(true)});
 window.addEventListener('beforeunload',e=>{if(state.dirty&&state.items.length){e.preventDefault();e.returnValue=''}});
 
 /* ---------- sample incidents (fictional) ---------- */
@@ -889,7 +1004,8 @@ function renderGuide(){
   $('tplSelect').value=state.tpl;
   $('hintBtn').setAttribute('aria-pressed',state.hints);
   renderStepper();
-  if(!state.tpl){box.innerHTML='<p class="gempty">'+esc(t('tpl.empty'))+'</p>';$('tplProgress').textContent='';nx.hidden=true;nx.innerHTML='';$('csfList').innerHTML='';return}
+  const bt=$('boardToggle');
+  if(!state.tpl){box.hidden=false;bt.hidden=true;$('tabCountGuide').textContent='';box.innerHTML='<p class="gempty">'+esc(t('tpl.empty'))+'</p>';$('tplProgress').textContent='';nx.hidden=true;nx.innerHTML='';$('csfList').innerHTML='';return}
   renderNext();
   const ids=tplIds(state.tpl),n={todo:0,done:0,unknown:0,na:0};
   box.innerHTML=COLS.map(c=>'<div class="gcol"><h3>'+esc(t('tpl.col.'+c))+'</h3>'+ids.filter(id=>TI[id][0]===c).map(id=>{
@@ -901,6 +1017,10 @@ function renderGuide(){
       +'<div class="ca">'+b('fill','tpl.btn.fill')+(st==='todo'||st==='na'?b('unknown','tpl.btn.unknown'):'')+(st==='todo'?b('na','tpl.btn.na'):'')+(st==='na'?b('unna','tpl.btn.undoNa'):'')+'</div></div>';
   }).join('')+'</div>').join('');
   $('tplProgress').textContent=t('tpl.progress').replace('{a}',n.done).replace('{n}',ids.length).replace('{u}',n.unknown).replace('{x}',n.na);
+  $('tabCountGuide').textContent=n.done+'/'+ids.length;
+  /* the full board is collapsed by default: the milestone record bar and Next up stay visible */
+  box.hidden=!state.board;bt.hidden=false;bt.setAttribute('aria-expanded',state.board);
+  bt.textContent=state.board?t('tpl.board.hide'):t('tpl.board.show').replace('{n}',ids.length);
   renderCsfLegend(ids);
 }
 function fillSlot(id,unk){
@@ -927,6 +1047,7 @@ $('stepper').addEventListener('click',e=>{const b=e.target.closest('button[data-
 $('slotBox').addEventListener('click',e=>{if(e.target.closest('#slotClear')){state.pendingSlot='';showSlot()}});
 $('tplSelect').addEventListener('change',e=>{state.tpl=TPLS.includes(e.target.value)?e.target.value:'';state.later.clear();state.dirty=true;render()});
 $('hintBtn').addEventListener('click',()=>{state.hints=!state.hints;render()});
+$('boardToggle').addEventListener('click',()=>{state.board=!state.board;render()});
 
 /* ---------- init ---------- */
 $('eventTime').value=nowLocal();
