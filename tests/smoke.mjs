@@ -206,6 +206,7 @@ console.log('layout (wide)');
   // one scroll area: no inner scrolling in the timeline, guide or report
   const inner = await page.evaluate(() => ['timelineList', 'guideBoard', 'markdownOutput'].map(id => getComputedStyle(document.getElementById(id)).overflowY));
   check('no inner vertical scroll areas', inner.every(v => v === 'visible'), inner.join(','));
+  check('tab row has no scrollbar', await page.evaluate(() => { const t = document.getElementById('viewTabs'); return getComputedStyle(t).overflowY === 'hidden' && t.offsetHeight - t.clientHeight <= 1; }));
   check('page itself scrolls', await page.evaluate(() => document.documentElement.scrollHeight > innerHeight));
 
   // tabs and keyboard
